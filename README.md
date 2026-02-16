@@ -21,7 +21,8 @@
   <a href="#architecture">Architecture</a> •
   <a href="#validation">Validation</a> •
   <a href="#quick-start">Quick Start</a> •
-  <a href="#documentation">Docs</a>
+  <a href="#documentation">Docs</a> •
+  <a href="#tools">Tools</a>
 </p>
 
 ---
@@ -272,6 +273,26 @@ result = grounding.query(
 | [**PERSISTENT_STATE_HYPOTHESIS.md**](PERSISTENT_STATE_HYPOTHESIS.md) | Theoretical foundation |
 | [**RECONCILIATION.md**](RECONCILIATION.md) | Spec ↔ Implementation alignment |
 | [**PRESENTATION.md**](PRESENTATION.md) | Visual slide deck |
+
+### Tools
+
+The [`tools/`](tools/) directory contains a working USDA-to-Markdown converter that uses a `.usda` file as the source of truth for Claude Code's cognitive substrate (`~/.claude/CLAUDE.md`):
+
+| File | Description |
+|------|-------------|
+| [**cognitive_substrate.usda**](tools/cognitive_substrate.usda) | USDA prim hierarchy encoding reasoning protocols, workflow scaffolds, and command tables |
+| [**usda_to_claude_md.py**](tools/usda_to_claude_md.py) | Stdlib-only converter with regex-based USDA parser and markdown renderer |
+
+```bash
+# Generate CLAUDE.md from USDA source
+python tools/usda_to_claude_md.py
+
+# Preview without writing
+python tools/usda_to_claude_md.py --dry-run
+
+# Diff against current CLAUDE.md
+python tools/usda_to_claude_md.py --verify
+```
 
 ---
 
