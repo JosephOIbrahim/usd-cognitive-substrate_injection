@@ -274,25 +274,53 @@ result = grounding.query(
 | [**RECONCILIATION.md**](RECONCILIATION.md) | Spec ↔ Implementation alignment |
 | [**PRESENTATION.md**](PRESENTATION.md) | Visual slide deck |
 
-### Tools
+### Tools (Legacy)
 
-The [`tools/`](tools/) directory contains a working USDA-to-Markdown converter that uses a `.usda` file as the source of truth for Claude Code's cognitive substrate (`~/.claude/CLAUDE.md`):
+The [`tools/`](tools/) directory contains the original single-file converter (v1). Superseded by the composition system below.
 
-| File | Description |
-|------|-------------|
-| [**cognitive_substrate.usda**](tools/cognitive_substrate.usda) | USDA prim hierarchy encoding reasoning protocols, workflow scaffolds, and command tables |
-| [**usda_to_claude_md.py**](tools/usda_to_claude_md.py) | Stdlib-only converter with regex-based USDA parser and markdown renderer |
+### Cognitive Substrate Composition System
+
+The [`cognitive_substrate/`](cognitive_substrate/) directory implements a **multi-layer USD sublayer architecture** for generating Claude Code's `~/.claude/CLAUDE.md` from composable `.usda` sources:
+
+```
+cognitive_substrate/
+├── cognitive_substrate_root.usda      ← Master composition (sublayer ordering)
+├── core_substrate_v7.usda             ← Base layer: reasoning, workflow, code protocols
+├── converter.py                       ← Composition engine (def/over prims, 4 CLI modes)
+└── grafts/
+    ├── graft_template.usda            ← Empty template for new research grafts
+    └── graft_deepseek_v32.usda        ← DeepSeek-V3.2 patterns (v8-DSA)
+```
+
+**How it works:** The root file defines sublayer order following USD LIVRPS rules — layers listed first have stronger opinions. Research grafts use `def` prims to add new sections and `over` prims to modify existing ones. The converter compiles the full stack into a single `CLAUDE.md`.
+
+**Current grafts:**
+
+| Graft | Source | Patterns |
+|-------|--------|----------|
+| [**graft_deepseek_v32.usda**](cognitive_substrate/grafts/graft_deepseek_v32.usda) | [DeepSeek-V3.2](https://arxiv.org/abs/2512.02556) | Sparse routing, thinking context preservation, expert reward signals, synthetic environment awareness |
+
+**Usage:**
 
 ```bash
-# Generate CLAUDE.md from USDA source
-python tools/usda_to_claude_md.py
+# Compile USD stack into CLAUDE.md
+python cognitive_substrate/converter.py
 
 # Preview without writing
-python tools/usda_to_claude_md.py --dry-run
+python cognitive_substrate/converter.py --dry-run
 
-# Diff against current CLAUDE.md
-python tools/usda_to_claude_md.py --verify
+# Show what would change
+python cognitive_substrate/converter.py --diff
+
+# Watch for changes and auto-recompile
+python cognitive_substrate/converter.py --watch
 ```
+
+**Adding a new research graft:**
+1. Copy `grafts/graft_template.usda` to `grafts/graft_<name>.usda`
+2. Add `def` prims for new sections, `over` prims to extend existing ones
+3. Add the sublayer path to `cognitive_substrate_root.usda`
+4. Run `converter.py` to recompile
 
 ---
 
