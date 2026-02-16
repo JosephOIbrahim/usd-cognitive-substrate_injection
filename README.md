@@ -22,7 +22,7 @@
   <a href="#validation">Validation</a> •
   <a href="#quick-start">Quick Start</a> •
   <a href="#documentation">Docs</a> •
-  <a href="#tools">Tools</a>
+  <a href="#cognitive-substrate-composition-system">Composition</a>
 </p>
 
 ---
@@ -375,7 +375,7 @@ The thesis would be **FALSIFIED** if:
   author       = {Ibrahim, Joseph O.},
   title        = {{USD Cognitive Substrate: A Deterministic Architecture
                    for Adaptive AI State Management}},
-  version      = {7.0.0},
+  version      = {7.1.0},
   year         = {2026},
   publisher    = {Zenodo},
   doi          = {10.5281/zenodo.18332346},
@@ -402,7 +402,7 @@ MIT License — see [LICENSE](LICENSE) for details.
 ---
 
 <p align="center">
-  <strong>USD Cognitive Substrate v7.0.0</strong><br/>
+  <strong>USD Cognitive Substrate v7.1.0</strong><br/>
   <em>Deterministic cognition, powered by VFX technology.</em>
 </p>
 
