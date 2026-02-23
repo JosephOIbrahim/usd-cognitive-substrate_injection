@@ -3,6 +3,7 @@
     doc = "Cognitive Substrate Root -- USD Source of Truth for Claude Code"
     subLayers = [
         # GRAFTS (stronger opinion -- listed first in USD sublayer order)
+        @./grafts/graft_digital_injection.usda@,
         @./grafts/graft_deepseek_v32.usda@,
         # @./grafts/graft_infmem.usda@,          # uncomment when ready
         # @./grafts/graft_alphaproof.usda@,      # uncomment when ready
