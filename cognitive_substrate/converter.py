@@ -27,6 +27,7 @@ import argparse
 import math
 import os
 import re
+import shutil
 import sys
 import time
 from dataclasses import dataclass, field
@@ -852,8 +853,41 @@ def collect_usda_mtimes(root_path: Path, parser: USDAParser) -> dict:
     return mtimes
 
 
+def backup_existing(output_path: Path, *generated: str):
+    """Copy output_path to a timestamped sibling before it is overwritten.
+
+    Skipped when the file holds nothing but one of the `generated` texts
+    (ignoring the timestamp line), since the converter can rebuild that.
+
+    Returns:
+        The backup path, or None if no backup was needed.
+    """
+    if not output_path.exists():
+        return None
+
+    # Compare bytes so a file that isn't valid UTF-8 still gets backed up
+    def normalize(data: bytes) -> bytes:
+        data = data.replace(b'\r\n', b'\n')
+        return re.sub(rb'<!-- Generated: .* -->\n', b'', data, count=1)
+
+    current = normalize(output_path.read_bytes())
+    if any(current == normalize(g.encode('utf-8')) for g in generated):
+        return None
+
+    stamp = datetime.now().strftime('%Y%m%d-%H%M%S')
+    base = f"{output_path.stem}.backup-{stamp}"
+    backup = output_path.with_name(f"{base}{output_path.suffix}")
+    n = 1
+    while backup.exists():
+        backup = output_path.with_name(f"{base}-{n}{output_path.suffix}")
+        n += 1
+    shutil.copy2(output_path, backup)
+    return backup
+
+
 def run_convert(root_path: Path, output_path: Path, manual_path: Path,
-                dry_run=False, inject_profile="none", s_nm_override=None):
+                dry_run=False, inject_profile="none", s_nm_override=None,
+                previous_output=""):
     """Run the full conversion pipeline.
 
     Pipeline: parse -> compose -> [inject] -> render -> write
@@ -865,6 +899,7 @@ def run_convert(root_path: Path, output_path: Path, manual_path: Path,
         dry_run: If True, print output without writing.
         inject_profile: Named injection profile to apply.
         s_nm_override: If set, overrides profile's s_NM value.
+        previous_output: Text this process last wrote, which needs no backup.
     """
     parser = USDAParser()
     composer = SubstrateComposer()
@@ -914,6 +949,9 @@ def run_convert(root_path: Path, output_path: Path, manual_path: Path,
     if dry_run:
         sys.stdout.write(output)
     else:
+        backup = backup_existing(output_path, output, previous_output)
+        if backup:
+            print(f"Backed up existing {output_path.name} to {backup}")
         output_path.write_text(output, encoding='utf-8')
         section_names = [s.name for s in sections]
         print(f"Generated {output_path}")
@@ -1030,6 +1068,7 @@ Examples:
         inj_label = f" [injection: {inject_profile}]" if inject_profile != "none" else ""
         print(f"Watching .usda files for changes...{inj_label} (Ctrl+C to stop)")
         last_mtimes = {}
+        last_output = ""
         try:
             while True:
                 current_mtimes = collect_usda_mtimes(root, parser)
@@ -1037,9 +1076,11 @@ Examples:
                     if last_mtimes:
                         print(f"\n[{datetime.now().strftime('%H:%M:%S')}] "
                               f"Change detected, recompiling...")
-                    run_convert(root, output, manual,
-                                inject_profile=inject_profile,
-                                s_nm_override=s_nm_override)
+                    last_output = run_convert(
+                        root, output, manual, dry_run=args.dry_run,
+                        inject_profile=inject_profile,
+                        s_nm_override=s_nm_override,
+                        previous_output=last_output)
                     last_mtimes = current_mtimes
                 time.sleep(1)
         except KeyboardInterrupt:

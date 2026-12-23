@@ -288,7 +288,7 @@ cognitive_substrate/
 Run these from the top folder of the repo. The converter always reads the copy in `~/.claude/cognitive_substrate`, so [copy the layers there](../README.md#01-preview) first.
 
 ```bash
-# Compile USD stack into CLAUDE.md
+# Compile USD stack into CLAUDE.md (backs up the current one first)
 python cognitive_substrate/converter.py
 
 # Preview without writing

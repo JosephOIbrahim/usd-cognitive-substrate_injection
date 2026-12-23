@@ -18,7 +18,7 @@ Write rules for Claude as separate USD layers. The converter stacks them into on
 <br>
 
 > [!WARNING]
-> **The converter replaces `~/.claude/CLAUDE.md` and keeps no backup.** Copy yours first, or add `--dry-run` to look first. Don't combine `--dry-run` with `--watch`, which writes anyway.
+> **The converter replaces `~/.claude/CLAUDE.md`.** It saves a copy of yours beside it first. Add `--dry-run` to look without writing anything, with or without `--watch`.
 
 <br>
 
@@ -67,11 +67,7 @@ python converter.py --dry-run
 
 ## 02 Write it
 
-**Back up first**
-
-```bash
-cp ~/.claude/CLAUDE.md ~/.claude/CLAUDE.backup-$(date +%Y%m%d-%H%M%S).md
-```
+**Your old file is kept.** Before it writes, the converter copies your current `CLAUDE.md` to `~/.claude/CLAUDE.backup-<date>-<time>.md`. It skips the copy when the file is only its own output, unchanged. To undo, copy the backup over `CLAUDE.md`.
 
 <br>
 
