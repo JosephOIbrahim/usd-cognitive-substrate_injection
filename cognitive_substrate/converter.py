@@ -870,7 +870,8 @@ def backup_existing(output_path: Path, *generated: str):
         data = data.replace(b'\r\n', b'\n')
         return re.sub(rb'<!-- Generated: .* -->\n', b'', data, count=1)
 
-    current = normalize(output_path.read_bytes())
+    original = output_path.read_bytes()
+    current = normalize(original)
     if any(current == normalize(g.encode('utf-8')) for g in generated):
         return None
 
@@ -878,10 +879,16 @@ def backup_existing(output_path: Path, *generated: str):
     base = f"{output_path.stem}.backup-{stamp}"
     backup = output_path.with_name(f"{base}{output_path.suffix}")
     n = 1
-    while backup.exists():
-        backup = output_path.with_name(f"{base}-{n}{output_path.suffix}")
-        n += 1
-    shutil.copy2(output_path, backup)
+    while True:
+        try:
+            # 'x' never replaces a backup another process just made
+            with open(backup, 'xb') as f:
+                f.write(original)
+            break
+        except FileExistsError:
+            backup = output_path.with_name(f"{base}-{n}{output_path.suffix}")
+            n += 1
+    shutil.copystat(output_path, backup)
     return backup
 
 

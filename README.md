@@ -67,7 +67,7 @@ python converter.py --dry-run
 
 ## 02 Write it
 
-**Your old file is kept.** Before it writes, the converter copies your current `CLAUDE.md` to `~/.claude/CLAUDE.backup-<date>-<time>.md`. It skips the copy when the file is only its own output, unchanged. To undo, copy the backup over `CLAUDE.md`.
+**Your old file is kept.** Before it writes, the converter copies your current `CLAUDE.md` to `~/.claude/CLAUDE.backup-<date>-<time>.md`. It skips the copy when nothing would change, or when `--watch` is replacing a file it wrote itself. To undo, copy the backup over `CLAUDE.md`.
 
 <br>
 

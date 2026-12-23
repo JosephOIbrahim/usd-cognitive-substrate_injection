@@ -398,18 +398,24 @@ def backup_existing(output_path: Path, generated: str):
         return None
 
     # Compare bytes so a file that isn't valid UTF-8 still gets backed up
-    current = output_path.read_bytes().replace(b'\r\n', b'\n')
-    if current == generated.encode('utf-8'):
+    original = output_path.read_bytes()
+    if original.replace(b'\r\n', b'\n') == generated.encode('utf-8'):
         return None
 
     stamp = datetime.now().strftime('%Y%m%d-%H%M%S')
     base = f"{output_path.stem}.backup-{stamp}"
     backup = output_path.with_name(f"{base}{output_path.suffix}")
     n = 1
-    while backup.exists():
-        backup = output_path.with_name(f"{base}-{n}{output_path.suffix}")
-        n += 1
-    shutil.copy2(output_path, backup)
+    while True:
+        try:
+            # 'x' never replaces a backup another process just made
+            with open(backup, 'xb') as f:
+                f.write(original)
+            break
+        except FileExistsError:
+            backup = output_path.with_name(f"{base}-{n}{output_path.suffix}")
+            n += 1
+    shutil.copystat(output_path, backup)
     return backup
 
 
