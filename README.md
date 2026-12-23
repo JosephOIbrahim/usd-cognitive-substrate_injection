@@ -18,7 +18,7 @@ Write rules for Claude as separate USD layers. The converter stacks them into on
 <br>
 
 > [!WARNING]
-> **The converter replaces `~/.claude/CLAUDE.md` and keeps no backup.** Copy yours first, or add `--dry-run` to look without changing anything.
+> **The converter replaces `~/.claude/CLAUDE.md` and keeps no backup.** Copy yours first, or add `--dry-run` to look first. Don't combine `--dry-run` with `--watch`, which writes anyway.
 
 <br>
 
@@ -50,6 +50,8 @@ mkdir -p ~/.claude
 cp -r cognitive_substrate ~/.claude/
 ```
 
+If you already have a `~/.claude/cognitive_substrate` folder, back it up first. This replaces files with the same names.
+
 On Windows, use Git Bash for this step.
 
 <br>
@@ -68,7 +70,7 @@ python converter.py --dry-run
 **Back up first**
 
 ```bash
-cp ~/.claude/CLAUDE.md ~/.claude/CLAUDE.backup.md
+cp ~/.claude/CLAUDE.md ~/.claude/CLAUDE.backup-$(date +%Y%m%d-%H%M%S).md
 ```
 
 <br>
@@ -77,12 +79,12 @@ cp ~/.claude/CLAUDE.md ~/.claude/CLAUDE.backup.md
 |:---|:---|
 | **`python converter.py --diff`** | Shows what would change |
 | **`python converter.py`** | Writes `~/.claude/CLAUDE.md` |
-| **`python converter.py --watch`** | Writes it now, and again after every edit |
+| **`python converter.py --watch`** | Writes it now, and again when a layer changes |
 | **`python converter.py --list-profiles`** | Lists the injection profiles |
 
 <br>
 
-**Keep your own notes** in `~/.claude/CLAUDE_manual.md`. The converter adds them to the result every time.
+**Keep your own notes** in `~/.claude/CLAUDE_manual.md`. The converter adds them each time it runs. After you change them, run it again.
 
 <img src="assets/readme/section-3.svg" alt="Section 3 of 5" width="100%" height="80">
 
