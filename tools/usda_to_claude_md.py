@@ -12,8 +12,10 @@ Usage:
 
 import argparse
 import re
+import shutil
 import sys
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 
 
@@ -383,6 +385,40 @@ class MarkdownRenderer:
 # CLI
 # ---------------------------------------------------------------------------
 
+def backup_existing(output_path: Path, generated: str):
+    """Copy output_path to a timestamped sibling before it is overwritten.
+
+    Skipped when the file already matches `generated`. Mirrors backup_existing
+    in cognitive_substrate/converter.py; each script runs on its own.
+
+    Returns:
+        The backup path, or None if no backup was needed.
+    """
+    if not output_path.exists():
+        return None
+
+    # Compare bytes so a file that isn't valid UTF-8 still gets backed up
+    original = output_path.read_bytes()
+    if original.replace(b'\r\n', b'\n') == generated.encode('utf-8'):
+        return None
+
+    stamp = datetime.now().strftime('%Y%m%d-%H%M%S')
+    base = f"{output_path.stem}.backup-{stamp}"
+    backup = output_path.with_name(f"{base}{output_path.suffix}")
+    n = 1
+    while True:
+        try:
+            # 'x' never replaces a backup another process just made
+            with open(backup, 'xb') as f:
+                f.write(original)
+            break
+        except FileExistsError:
+            backup = output_path.with_name(f"{base}-{n}{output_path.suffix}")
+            n += 1
+    shutil.copystat(output_path, backup)
+    return backup
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Convert cognitive_substrate.usda to CLAUDE.md"
@@ -463,6 +499,9 @@ def main():
         return
 
     # Write output
+    backup = backup_existing(args.output, generated)
+    if backup:
+        print(f"Backed up existing {args.output.name} to {backup}")
     args.output.write_text(generated, encoding='utf-8')
     print(f"Generated {args.output}")
 
